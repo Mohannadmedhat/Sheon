@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PHP · .NET · Node.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #09090b;
+      --ink: #111114;
+      --mist: #eceef1;
+      --white: #f7f7f5;
+      --lime: #c8f135;
+      --mute: #7a8088;
+      --php: #ff6b4a;
+      --net: #5b73ff;
+      --node: #34d399;
+      --soft: #1a1a1f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: "IBM Plex Sans Arabic", sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    .deck {
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: clamp(1.5rem, 4vw, 4rem);
+      overflow: hidden;
+    }
+    .slide.active { display: grid; animation: rise .45s ease; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .display {
+      font-family: Cairo, sans-serif;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: .78rem;
+      color: var(--lime);
+    }
+
+    .nav {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .9rem 1.25rem;
+      background: linear-gradient(to top, rgba(9,9,11,.92), transparent);
+      pointer-events: none;
+    }
+    .nav > * { pointer-events: auto; }
+    .nav button {
+      border: 0;
+      background: var(--white);
+      color: var(--black);
+      font: inherit;
+      font-weight: 700;
+      padding: .65rem 1.1rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .nav button:disabled { opacity: .3; cursor: default; }
+    .dots { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+    .dots button {
+      width: .55rem; height: .55rem; padding: 0;
+      border-radius: 999px; background: #3a3a42; border: 0; cursor: pointer;
+    }
+    .dots button.on { background: var(--lime); transform: scale(1.25); }
+    .page {
+      color: var(--mute);
+      font-size: .85rem;
+      min-width: 4.5rem;
+      text-align: center;
+    }
+
+    /* layouts */
+    .cover {
+      background: var(--black);
+      grid-template-columns: 1.2fr .8fr;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+    }
+    .cover-copy {
+      padding: clamp(2rem, 5vw, 5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.4rem;
+    }
+    .cover-copy h1 {
+      font-size: clamp(2.6rem, 7vw, 5.4rem);
+    }
+    .cover-copy p {
+      color: #c9ced4;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1.7;
+      max-width: 32rem;
+    }
+    .cover-panel {
+      background: var(--lime);
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-panel::before {
+      content: "";
+      position: absolute;
+      width: 70%;
+      height: 55%;
+      border-radius: 50%;
+      background: var(--black);
+      top: 18%;
+      inset-inline-start: -10%;
+    }
+    .pillars {
+      position: absolute;
+      inset-inline-end: 12%;
+      bottom: 14%;
+      display: flex;
+      gap: .7rem;
+      align-items: end;
+      z-index: 1;
+    }
+    .pillars span {
+      display: block;
+      width: clamp(2.2rem, 4vw, 3.2rem);
+      border-radius: 1rem 1rem 0 0;
+      background: var(--black);
+    }
+    .pillars span:nth-child(1) { height: 7rem; }
+    .pillars span:nth-child(2) { height: 10rem; background: #0b0b0e; outline: 3px solid var(--black); }
+    .pillars span:nth-child(3) { height: 5.5rem; }
+
+    .idea {
+      background: var(--mist);
+      color: var(--black);
+      align-content: center;
+      gap: 1.5rem;
+    }
+    .idea .mono { color: #5c6570; }
+    .idea h1 {
+      font-size: clamp(2.4rem, 6vw, 4.6rem);
+      max-width: 16ch;
+    }
+    .idea p {
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      color: #4d5560;
+      line-height: 1.7;
+      max-width: 36rem;
+    }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .9rem;
+      margin-top: 1.5rem;
+      max-width: 58rem;
+    }
+    .chip {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 1.4rem;
+      padding: 1.3rem 1.2rem;
+      min-height: 7rem;
+    }
+    .chip b {
+      display: block;
+      color: var(--lime);
+      font-family: "JetBrains Mono", monospace;
+      font-size: .8rem;
+      margin-bottom: .7rem;
+    }
+    .chip span {
+      font-family: Cairo, sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+    }
+
+    .flow {
+      background: var(--black);
+      grid-template-rows: auto 1fr;
+      gap: 1.5rem;
+    }
+    .flow h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); max-width: 14ch; }
+    .flow .lead { color: #b7bec6; font-size: 1.15rem; line-height: 1.7; max-width: 36rem; margin-top: .8rem; }
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .75rem;
+      align-content: center;
+      max-width: 48rem;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 4.2rem 1fr;
+      gap: 1rem;
+      align-items: center;
+      padding: 1rem 1.1rem;
+      border-radius: 1.1rem;
+      background: var(--soft);
+      border: 1px solid #26262d;
+    }
+    .step em {
+      font-style: normal;
+      font-family: Cairo, sans-serif;
+      font-weight: 900;
+      font-size: 1.8rem;
+      color: var(--lime);
+    }
+    .step strong {
+      display: block;
+      font-family: Cairo, sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: .2rem;
+    }
+    .step span { color: var(--mute); }
+
+    .tribe {
+      padding: 0;
+      grid-template-columns: minmax(16rem, .9fr) 1.3fr;
+    }
+    .tribe-side {
+      padding: clamp(1.6rem, 4vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .tribe-side h1 {
+      font-size: clamp(3.5rem, 9vw, 6.5rem);
+      line-height: .9;
+    }
+    .tribe-side h2 {
+      font-family: Cairo, sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    }
+    .tribe-side p { line-height: 1.7; font-size: 1.05rem; max-width: 18rem; }
+    .tribe.php .tribe-side { background: var(--php); color: #140804; }
+    .tribe.php .mono { color: #2a1008; }
+    .tribe.net { background: var(--black); }
+    .tribe.net .tribe-side { background: var(--net); color: #070816; }
+    .tribe.net .mono { color: #101433; }
+    .tribe.node { background: var(--mist); color: var(--black); }
+    .tribe.node .tribe-side {
+      background: transparent;
+      padding-inline-end: 0;
+    }
+    .tribe.node .tribe-side::before {
+      content: "";
+      position: absolute;
+      width: 22rem; height: 22rem;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--node) 35%, transparent);
+      top: -4rem;
+      inset-inline-start: -5rem;
+    }
+    .tribe-body {
+      padding: clamp(1.6rem, 4vw, 3.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.4rem;
+    }
+    .point { padding-bottom: 1.1rem; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+    .point:last-child { border-bottom: 0; }
+    .point strong {
+      display: block;
+      font-family: Cairo, sans-serif;
+      font-size: 1.25rem;
+      margin-bottom: .35rem;
+    }
+    .point span { color: inherit; opacity: .72; line-height: 1.6; }
+    .tribe.net .tribe-body { color: var(--white); }
+    .tribe.net .point span { color: #aeb6c4; opacity: 1; }
+    .node-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: .85rem;
+      margin-top: .5rem;
+    }
+    .node-card {
+      border-radius: 1.4rem;
+      padding: 1.3rem 1.15rem;
+      min-height: 10rem;
+    }
+    .node-card.a { background: var(--black); color: var(--white); }
+    .node-card.b { background: var(--node); color: #062214; }
+    .node-card.c { background: #17171c; color: var(--white); }
+    .node-card b {
+      display: block;
+      font-family: Cairo, sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: .7rem;
+    }
+    .node-card span { line-height: 1.55; opacity: .9; }
+
+    .faceoff {
+      background: var(--black);
+      grid-template-rows: auto 1fr;
+      gap: 1.2rem;
+    }
+    .faceoff h1 { font-size: clamp(2rem, 4.5vw, 3.4rem); max-width: 16ch; }
+    .rows {
+      display: grid;
+      gap: .55rem;
+      align-content: center;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 1.5fr;
+      gap: 1rem;
+      align-items: center;
+      background: var(--soft);
+      border-radius: 1rem;
+      padding: .95rem 1.15rem;
+      border: 1px solid #26262d;
+    }
+    .row .dim { color: var(--mute); }
+    .row .win {
+      font-family: Cairo, sans-serif;
+      font-weight: 800;
+      color: var(--lime);
+      font-size: 1.15rem;
+    }
+    .row .why { color: #d5dae0; }
+
+    .decide {
+      background: var(--mist);
+      color: var(--black);
+      grid-template-rows: auto 1fr;
+      gap: 1.2rem;
+    }
+    .decide .mono { color: #66707a; }
+    .decide h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); max-width: 18ch; }
+    .posters {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: .9rem;
+      align-items: stretch;
+    }
+    .poster {
+      background: var(--black);
+      color: var(--white);
+      border-radius: 1.6rem;
+      padding: 1.4rem 1.25rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-height: 22rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .poster::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 0;
+      height: .55rem;
+    }
+    .poster.php::before { background: var(--php); }
+    .poster.net::before { background: var(--net); }
+    .poster.node::before { background: var(--node); }
+    .poster .tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: .78rem;
+      margin-top: .5rem;
+    }
+    .poster.php .tag { color: var(--php); }
+    .poster.net .tag { color: #9db0ff; }
+    .poster.node .tag { color: var(--node); }
+    .poster h3 {
+      font-family: Cairo, sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+    .poster p {
+      font-family: Cairo, sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 2.6vw, 2rem);
+      line-height: 1.25;
+      margin-top: auto;
+    }
+
+    .market {
+      background: var(--black);
+      grid-template-rows: auto 1fr;
+      gap: 1.2rem;
+    }
+    .market h1 { font-size: clamp(2rem, 4.8vw, 3.5rem); max-width: 14ch; }
+    .panels {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: .9rem;
+    }
+    .panel {
+      border-radius: 1.5rem;
+      padding: 1.4rem 1.4rem 1.5rem;
+    }
+    .panel.light { background: var(--white); color: var(--black); }
+    .panel.dark { background: var(--soft); border: 1px solid #2a2a32; }
+    .panel h3 {
+      font-family: Cairo, sans-serif;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+      color: var(--lime);
+    }
+    .panel.light h3 { color: #1b6b2e; }
+    .panel ul { list-style: none; display: grid; gap: .7rem; }
+    .panel li {
+      line-height: 1.55;
+      padding-inline-start: .9rem;
+      border-inline-start: 3px solid color-mix(in srgb, var(--lime) 70%, transparent);
+    }
+    .panel.light li { border-inline-start-color: var(--node); }
+
+    .close {
+      background: var(--black);
+      align-content: center;
+      gap: 1.2rem;
+    }
+    .close h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); }
+    .finals { display: grid; gap: .75rem; max-width: 58rem; }
+    .final {
+      display: grid;
+      grid-template-columns: 7.5rem 1fr;
+      gap: 1rem;
+      align-items: center;
+      background: var(--white);
+      color: var(--black);
+      border-radius: 1.2rem;
+      padding: 1.1rem 1.2rem;
+    }
+    .final b {
+      font-family: Cairo, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+    .final.php b { color: var(--php); }
+    .final.net b { color: var(--net); }
+    .final.node b { color: #14965a; }
+    .final span { line-height: 1.55; color: #444b54; }
+    .rule {
+      margin-top: .6rem;
+      max-width: 58rem;
+      background: var(--soft);
+      border: 1px solid #2c2c34;
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.3rem;
+    }
+    .rule strong {
+      display: block;
+      color: var(--lime);
+      font-family: Cairo, sans-serif;
+      margin-bottom: .45rem;
+      font-size: 1.1rem;
+    }
+    .rule p { color: #d0d5db; line-height: 1.65; }
+
+    @media (max-width: 900px) {
+      .cover, .tribe { grid-template-columns: 1fr; }
+      .cover-panel { min-height: 32vh; }
+      .chips, .posters, .node-cards { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; gap: .35rem; }
+      .final { grid-template-columns: 1fr; }
+      .slide { overflow: auto; }
+      body { overflow: auto; }
+    }
+
+    @media print {
+      body { overflow: visible; background: white; }
+      .nav { display: none; }
+      .slide {
+        position: relative;
+        display: grid !important;
+        page-break-after: always;
+        min-height: 100vh;
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <!-- 1 -->
+    <section class="slide cover active" data-i="0">
+      <div class="cover-copy">
+        <div class="mono">Backend Tribes</div>
+        <h1 class="display">ثلاث عوالم<br />وباك إند واحد</h1>
+        <p>PHP · .NET · Node.js<br />الفرق بينهم… وامتى تختار كل واحد.</p>
+      </div>
+      <div class="cover-panel" aria-hidden="true">
+        <div class="pillars"><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide idea" data-i="1">
+      <div class="mono">01 / Idea</div>
+      <h1 class="display">مفيش تقنية أحسن من التانية.</h1>
+      <p>في تقنية أنسب لمشكلتك، لفريقك، وللسوق اللي بتشتغل فيه. الباقي ضوضاء.</p>
+      <div class="chips">
+        <div class="chip"><b>PHP</b><span>سرعة تنفيذ</span></div>
+        <div class="chip"><b>.NET</b><span>أنظمة ثقيلة</span></div>
+        <div class="chip"><b>Node</b><span>منتجات حديثة</span></div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide flow" data-i="2">
+      <div>
+        <div class="mono">02 / System</div>
+        <h1 class="display">الباك إند هو المطبخ</h1>
+        <p class="lead">الواجهة بتتفرج. الباك بيطبخ: طلب → منطق → داتا → رد.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><em>١</em><div><strong>المستخدم</strong><span>يبعت أكشن من الشاشة</span></div></div>
+        <div class="step"><em>٢</em><div><strong>الفرونت</strong><span>يحوّله لـ Request</span></div></div>
+        <div class="step"><em>٣</em><div><strong>الباك</strong><span>يعالج ويتأكد ويطبّق القواعد</span></div></div>
+        <div class="step"><em>٤</em><div><strong>الداتابيز</strong><span>تخزّن وترجع البيانات</span></div></div>
+      </div>
+    </section>
+
+    <!-- 4 PHP -->
+    <section class="slide tribe php" data-i="3">
+      <aside class="tribe-side">
+        <div class="mono">Tribe 01</div>
+        <h1 class="display">PHP</h1>
+        <h2>ملوك التنفيذ السريع</h2>
+        <p>الويب، الوكالات، ووردبريس، ولارافيل. من الفكرة للموقع بسرعة.</p>
+      </aside>
+      <div class="tribe-body">
+        <div class="point"><strong>بتعرف تتحرك بيه بسرعة</strong><span>خصوصًا لو مشروع ويب واضح ومسارته معروفة.</span></div>
+        <div class="point"><strong>هوستينج رخيص ومتاح</strong><span>مناسب لما الميزانية تكون محدودة.</span></div>
+        <div class="point"><strong>سوق وكالات كبير</strong><span>فرص كتير للشغل الحر والشركات الصغيرة والمتوسطة.</span></div>
+        <div class="point"><strong>نقطة ضعف</strong><span>من غير نظام… المشروع يتلخبط بسهولة.</span></div>
+      </div>
+    </section>
+
+    <!-- 5 .NET -->
+    <section class="slide tribe net" data-i="4">
+      <div class="tribe-body">
+        <div class="point"><strong>لما تختاره</strong><span>نظام معقد، فريق كبير، وعمر طويل للمشروع.</span></div>
+        <div class="point"><strong>قوته</strong><span>أداء وتنظيم وـ ASP.NET Core حديث.</span></div>
+        <div class="point"><strong>السوق</strong><span>شركات وـ outsourcing، وغالبًا مسار وظيفي أقوى.</span></div>
+        <div class="point"><strong>الثمن</strong><span>تعلّم أثقل… ومش لازم لكل موقع بسيط.</span></div>
+      </div>
+      <aside class="tribe-side">
+        <div class="mono">Tribe 02</div>
+        <h1 class="display">.NET</h1>
+        <h2>مهندسين الأنظمة الثقيلة</h2>
+        <p>بنوك، ERP، شركات كبيرة، وصرامة Types بتحمي المشروع على المدى الطويل.</p>
+      </aside>
+    </section>
+
+    <!-- 6 Node -->
+    <section class="slide tribe node" data-i="5">
+      <aside class="tribe-side">
+        <div class="mono">Tribe 03</div>
+        <h1 class="display">Node</h1>
+        <h2>قبيلة المنتجات الحية</h2>
+        <p>JavaScript على السيرفر. APIs، شات، إشعارات لحظية، وإطلاق سريع.</p>
+      </aside>
+      <div class="tribe-body">
+        <div class="node-cards">
+          <div class="node-card a"><b>يلمع في</b><span>Realtime · MVP · فرق TypeScript</span></div>
+          <div class="node-card b"><b>يحب</b><span>NestJS / Express · Serverless</span></div>
+          <div class="node-card c"><b>خد بالك</b><span>الشغل التقيل على الـ CPU محتاج تصميم صح</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Faceoff -->
+    <section class="slide faceoff" data-i="6">
+      <div>
+        <div class="mono">Face off</div>
+        <h1 class="display">المواجهة من غير جداول مملة</h1>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="dim">سهولة البداية</span><span class="win">PHP</span><span class="why">دخول أسرع للويب</span></div>
+        <div class="row"><span class="dim">الأنظمة الكبيرة</span><span class="win">.NET</span><span class="why">صرامة واستقرار أطول</span></div>
+        <div class="row"><span class="dim">المنتجات الحديثة</span><span class="win">Node</span><span class="why">Realtime ولغة واحدة مع الفرونت</span></div>
+        <div class="row"><span class="dim">رخص الهوستينج</span><span class="win">PHP</span><span class="why">متاح ورخيص كلاسيك</span></div>
+        <div class="row"><span class="dim">بيئة مايكروسوفت</span><span class="win">.NET</span><span class="why">تكامل طبيعي مع أدواتهم</span></div>
+        <div class="row"><span class="dim">فريق fullstack</span><span class="win">Node</span><span class="why">نفس عائلة اللغة تقريبًا</span></div>
+      </div>
+    </section>
+
+    <!-- 8 Decide -->
+    <section class="slide decide" data-i="7">
+      <div>
+        <div class="mono">Decide</div>
+        <h1 class="display">اختار حسب وجعك مش حسب التريند</h1>
+      </div>
+      <div class="posters">
+        <article class="poster php">
+          <div class="tag">PHP</div>
+          <h3>لو عايز</h3>
+          <p>موقع أو متجر أو لوحة تشتغل بكرة</p>
+        </article>
+        <article class="poster net">
+          <div class="tag">.NET</div>
+          <h3>لو عايز</h3>
+          <p>نظام شركات محترم يعيش سنين</p>
+        </article>
+        <article class="poster node">
+          <div class="tag">Node</div>
+          <h3>لو عايز</h3>
+          <p>منتج حديث حي… API و realtime</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 9 Market -->
+    <section class="slide market" data-i="8">
+      <div>
+        <div class="mono">Reality</div>
+        <h1 class="display">الشغل والتعلّم على أرض الواقع</h1>
+      </div>
+      <div class="panels">
+        <div class="panel light">
+          <h3>فرص السوق</h3>
+          <ul>
+            <li>PHP: وكالات، مواقع شركات، Laravel، وصيانة أنظمة.</li>
+            <li>.NET: شركات كبيرة، outsourcing، وأنظمة داخلية.</li>
+            <li>Node: ستارت أب، SaaS، وفرق TypeScript حديثة.</li>
+          </ul>
+        </div>
+        <div class="panel dark">
+          <h3>مسار عملي</h3>
+          <ul>
+            <li>PHP: أساسيات → MySQL → Laravel → Auth/API → متجر أو CMS.</li>
+            <li>.NET: C# → ASP.NET Core → EF Core → API نظيف → نظام حجوزات.</li>
+            <li>Node: JS/TS → Express أو Nest → DB → Sockets → API + داشبورد.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Close -->
+    <section class="slide close" data-i="9">
+      <div class="mono">Takeaway</div>
+      <h1 class="display">الخلاصة</h1>
+      <div class="finals">
+        <div class="final php"><b>PHP</b><span>تنفيذ سريع للمواقع والأنظمة الويب التقليدية — خصوصًا مع Laravel.</span></div>
+        <div class="final net"><b>.NET</b><span>للمؤسسات والأنظمة الكبيرة لما الاستقرار والجودة أهم.</span></div>
+        <div class="final node"><b>Node</b><span>للمنتجات الحديثة والـ realtime لو فريقك في عالم JavaScript.</span></div>
+      </div>
+      <div class="rule">
+        <strong>جملة ذهبية</strong>
+        <p>متختارش التقنية عشان تريند. اختار اللي يحل مشكلتك، يخلي فريقك ينجز، ويساعدك تشتغل في السوق اللي أنت داخله.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav">
+    <button type="button" id="prev" disabled>السابق</button>
+    <div class="dots" id="dots" aria-label="slides"></div>
+    <div class="page" id="page">1 / 10</div>
+    <button type="button" id="next">التالي</button>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    const page = document.getElementById("page");
+    const dots = document.getElementById("dots");
+    let i = 0;
+
+    slides.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `slide ${idx + 1}`);
+      b.addEventListener("click", () => go(idx));
+      dots.appendChild(b);
+    });
+
+    function go(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+      [...dots.children].forEach((d, idx) => d.classList.toggle("on", idx === i));
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      page.textContent = `${i + 1} / ${slides.length}`;
+    }
+
+    prev.addEventListener("click", () => go(i - 1));
+    next.addEventListener("click", () => go(i + 1));
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown" || e.key === " ") go(i + 1);
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") go(i - 1);
+    });
+
+    let touchX = null;
+    window.addEventListener("touchstart", (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      if (touchX == null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      if (Math.abs(dx) > 40) go(dx > 0 ? i + 1 : i - 1);
+      touchX = null;
+    }, { passive: true });
+
+    go(0);
+  </script>
+</body>
+</html>
